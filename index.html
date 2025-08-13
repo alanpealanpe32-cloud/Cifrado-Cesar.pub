@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Buscar versión femenina o masculina según género</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background:
+      radial-gradient(circle at 20% 20%, #fff9d6 100px, transparent 120px),
+      radial-gradient(circle at 80% 40%, #f7f7c4 120px, transparent 150px),
+      /* cuadrados */
+      linear-gradient(45deg, rgba(255, 230, 120, 0.15) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(160, 190, 70, 0.12) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255, 230, 120, 0.15) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(160, 190, 70, 0.12) 75%),
+      linear-gradient(135deg, #fff9d6, #f7f7c4);
+    background-size: 40px 40px;
+    background-repeat: repeat;
+    text-align: center;
+    padding: 40px;
+    max-width: 700px;
+    margin: 40px auto;
+    color: #3a4a14;
+    user-select: none;
+    position: relative;
+    min-height: 100vh;
+  }
+  h1 {
+    font-weight: 700;
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-shadow: 1px 1px 3px rgba(130, 145, 0, 0.6);
+  }
+  input[type="text"] {
+    padding: 14px 18px;
+    font-size: 18px;
+    border-radius: 12px;
+    border: 2px solid #a9c639;
+    width: 80%;
+    max-width: 320px;
+    box-shadow:
+      inset 2px 2px 5px #dff5a6,
+      inset -2px -2px 5px #a2b32e;
+    transition: border-color 0.3s ease;
+  }
+  input[type="text"]:focus {
+    border-color: #d2f16e;
+    outline: none;
+    box-shadow:
+      inset 2px 2px 7px #e8fdb7,
+      0 0 8px #d2f16e;
+  }
+  button {
+    margin-top: 25px;
+    background: linear-gradient(145deg, #4a90e2, #357ABD);
+    border: none;
+    padding: 14px 40px;
+    font-size: 18px;
+    border-radius: 18px;
+    color: #fffefe;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(58, 122, 217, 0.6), 0 -3px 6px rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+  button:hover {
+    background: linear-gradient(145deg, #5b9ef8, #2c65b7);
+    box-shadow: 0 6px 12px rgba(58, 122, 217, 0.8), 0 -4px 8px rgba(255, 255, 255, 0.4);
+  }
+  button:active {
+    box-shadow: inset 3px 3px 6px #2c65b7, inset -3px -3px 6px #5b9ef8;
+    transform: translateY(2px);
+  }
+  #resultado, #buscado {
+    margin-top: 28px;
+    font-weight: 700;
+    font-size: 1.3rem;
+    text-shadow: 1px 1px 2px #b5cc40;
+  }
+  /* Triángulo amarillo con ojo y moñito */
+  #triangulo-ocular {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 70px;
+    height: 80px;
+    cursor: pointer;
+    z-index: 1000;
+    user-select: none;
+  }
+  #triangulo-ocular svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.3));
+  }
+</style>
+</head>
+<body>
+  <h1>Buscar versión femenina o masculina según nombre</h1>
+  <input type="text" id="nombre" placeholder="Ejemplo: Alejandro" autocomplete="off" />
+  <br />
+  <button onclick="buscar()">Buscar en Google</button>
+  <p id="resultado"></p>
+  <p id="buscado"></p>
+
+  <div id="triangulo-ocular" title="¡Hazme clic!">
+    <svg viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg">
+      <!-- Triángulo amarillo -->
+      <polygon points="50,5 95,95 5,95" fill="#f9d64a" stroke="#cbbf39" stroke-width="2" />
+      <!-- Ojo blanco -->
+      <ellipse cx="50" cy="65" rx="18" ry="10" fill="#fff" />
+      <circle cx="50" cy="65" r="6" fill="#cbbf39" />
+      <circle cx="50" cy="65" r="3" fill="#000" />
+      <circle cx="43" cy="60" r="1.5" fill="#fff" />
+      <!-- Moñito debajo del ojo -->
+      <path d="M35 90 Q50 105 65 90" stroke="#cbbf39" stroke-width="4" fill="none" />
+      <circle cx="35" cy="90" r="6" fill="#f9d64a" stroke="#cbbf39" stroke-width="2" />
+      <circle cx="65" cy="90" r="6" fill="#f9d64a" stroke="#cbbf39" stroke-width="2" />
+    </svg>
+  </div>
+
+<script>
+  const nombresMasculinos = ['alejandro', 'juan', 'carlos', 'miguel', 'jose', 'luis', 'pedro', 'manuel', 'jesus', 'david'];
+  const nombresFemeninos = ['maria', 'guadalupe', 'juana', 'carmen', 'rosa', 'ana', 'luz', 'isabel', 'patricia', 'martha'];
+
+  function buscar() {
+    const nombreInput = document.getElementById('nombre').value.trim();
+    const nombreMinusculas = nombreInput.toLowerCase();
+    const resultado = document.getElementById('resultado');
+    const buscado = document.getElementById('buscado');
+
+    if (!nombreInput) {
+      resultado.innerText = 'Escribe un nombre.';
+      buscado.innerText = '';
+      return;
+    }
+
+    let genero = null;
+
+    if (nombresMasculinos.includes(nombreMinusculas)) {
+      genero = 'masculino';
+    } else if (nombresFemeninos.includes(nombreMinusculas)) {
+      genero = 'femenino';
+    }
+
+    buscado.innerText = `Nombre buscado: ${nombreInput}`;
+
+    if (!genero) {
+      resultado.innerText = 'No se pudo identificar el género del nombre. Buscando ambas versiones...';
+      const urlFem = `https://www.google.com/search?q=${encodeURIComponent('versión femenina de ' + nombreInput)}`;
+      const urlMasc = `https://www.google.com/search?q=${encodeURIComponent('versión masculina de ' + nombreInput)}`;
+      window.open(urlFem, '_blank');
+      window.open(urlMasc, '_blank');
+      return;
+    }
+
+    resultado.innerText = `Nombre identificado como ${genero}. Buscando versión ${genero === 'masculino' ? 'femenina' : 'masculina'}...`;
+    const versionABuscar = genero === 'masculino' ? 'femenina' : 'masculina';
+    const url = `https://www.google.com/search?q=${encodeURIComponent('versión ' + versionABuscar + ' de ' + nombreInput)}`;
+    window.open(url, '_blank');
+  }
+
+  document.getElementById('triangulo-ocular').addEventListener('click', () => {
+    alert('jejejejejejejejeje!!!');
+  });
+</script>
+</body>
+</html>
+
+
